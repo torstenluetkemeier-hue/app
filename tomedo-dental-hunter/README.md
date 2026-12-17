@@ -4,6 +4,20 @@ Ein Claude-Plugin für das Hunter-Team von zollsoft. Es hilft dabei, Zahnarztpra
 
 **Datenstand:** Dezember 2026. Marktdaten stammen aus der KZBV-EDV-Statistik, die Praxisliste aus öffentlicher Webrecherche (258 Praxen). KFO-Praxen sind bewusst nicht enthalten.
 
+## Installation (für Hunter)
+
+**Einfach diesen Link öffnen und den 4 Schritten folgen:**
+https://claude.ai/artifact/XfSrUnGtkn3SHFmK6ihbKK
+
+Kurz gesagt: Plugin herunterladen, in Claude unter Einstellungen → Plugins hochladen, mit einem Testsatz prüfen. Details und Varianten (Organisations-Plugin, Claude Code) stehen in [INSTALLATION.md](INSTALLATION.md).
+
+Claude Code (Terminal), wenn du Zugriff auf dieses Repository hast:
+
+```
+/plugin marketplace add torstenluetkemeier-hue/zollsoft-dental-hunter
+/plugin install tomedo-dental-hunter@zollsoft-dental
+```
+
 ## Was das Plugin kann
 
 | Fähigkeit | Wofür | So fragst du zum Beispiel |
@@ -36,4 +50,4 @@ Annahme: Die früheren Gebiete von Michel (PLZ 80–87 und 90–96) gehören jet
 
 ## Pflege
 
-Zuständig ist die Vertriebsleitung Hunter-Team. Neue Version: Version in `.claude-plugin/plugin.json` hochzählen, neu packen und neu verteilen. Die Anleitung dazu steht in `INSTALLATION.md`.
+Zuständig ist die Vertriebsleitung Hunter-Team. Neue Version: Version in `.claude-plugin/plugin.json` hochzählen, `./build.sh` ausführen (prüft, packt nach `dist/` und aktualisiert die Installationsseite), committen und die Installationsseite in Claude neu veröffentlichen lassen. Details in `INSTALLATION.md`.

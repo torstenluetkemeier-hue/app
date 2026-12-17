@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter-Plugin installieren</title>
+<style>
+:root{--band:#3b2575;--accent:#5b3aa8;--gold:#f2c94c;--ink:#1d1830;--muted:#5d5873;--bg:#f6f4fb;--card:#fff;--line:#e3dff0;--ok:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--band);color:#fff;padding:28px 20px}
+header .in{max-width:760px;margin:0 auto;display:flex;gap:18px;align-items:center}
+header img{width:64px;height:64px;border-radius:14px}
+h1{margin:0;font-size:26px;line-height:1.2}
+header p{margin:4px 0 0;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:24px 20px 60px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 22px 22px 84px;margin:0 0 18px;position:relative}
+.num{position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:22px;display:grid;place-items:center}
+.step.done .num{background:var(--ok)}
+h2{margin:2px 0 8px;font-size:20px}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:10px;border:0;font-size:17px;cursor:pointer;margin:8px 0}
+.btn:hover{background:var(--band)}
+.btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.say{background:#f1edfb;border-left:4px solid var(--accent);padding:12px 14px;border-radius:6px;font-weight:600;margin:10px 0}
+.small{color:var(--muted);font-size:15px}
+ol.sub{margin:8px 0;padding-left:22px}ol.sub li{margin:4px 0}
+kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 6px;font-size:14px}
+.check{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px;color:var(--muted);cursor:pointer}
+.check input{width:20px;height:20px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin:0 0 12px}
+summary{font-weight:700;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+td:first-child{font-weight:600;width:40%}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (max-width:520px){.step{padding:18px}.num{position:static;margin-bottom:10px}}
+#dlmsg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in">
+<img src="icon.png" alt="">
+<div><h1>Hunter-Plugin für tomedo.dental installieren</h1>
+<p>Dauert 2 Minuten. Du brauchst nur die Claude-App.</p></div>
+</div></header>
+<main>
+
+<div class="step" id="s1"><div class="num">1</div>
+<h2>Plugin herunterladen</h2>
+<button class="btn" id="dl">⬇ Plugin herunterladen</button>
+<p id="dlmsg" class="say" style="font-weight:500" aria-live="polite"></p>
+<p class="small">Bestätige die Rückfrage mit <b>Speichern</b>. Die Datei heißt <b>tomedo-dental-hunter.zip</b> und landet in deinem Download-Ordner. <b>Bitte nicht entpacken</b>, Claude braucht die ZIP-Datei genau so.</p>
+<label class="check"><input type="checkbox" data-s="s1"> Erledigt</label>
+</div>
+
+<div class="step" id="s2"><div class="num">2</div>
+<h2>In Claude installieren</h2>
+<ol class="sub">
+<li>Öffne die <b>Claude-App</b> am Computer, oder claude.ai im Browser.</li>
+<li>Gehe links unten auf deinen Namen und dann auf <b>Einstellungen</b>.</li>
+<li>Öffne den Bereich <b>Plugins</b> und klicke auf <b>Plugin hochladen</b> bzw. <b>Hinzufügen</b>.</li>
+<li>Wähle die Datei <b>tomedo-dental-hunter.zip</b> aus Schritt 1 und bestätige mit <b>Installieren</b>.</li>
+</ol>
+<p class="small">Siehst du dort schon „tomedo-dental-hunter“? Dann hat die Vertriebsleitung das Plugin bereits für alle freigeschaltet. Achte nur darauf, dass der Schalter auf <b>an</b> steht.</p>
+<label class="check"><input type="checkbox" data-s="s2"> Erledigt</label>
+</div>
+
+<div class="step" id="s3"><div class="num">3</div>
+<h2>Kurz testen</h2>
+<p>Starte in Claude ein <b>neues Gespräch</b> und schicke diesen Satz:</p>
+<div class="say" id="testsatz">Was sage ich einer Praxis, die Dampsoft DS-Win nutzt?</div>
+<button class="btn ghost" data-copy="testsatz">Satz kopieren</button>
+<p class="small">Bekommst du eine Battlecard mit Stärken, Schwächen, Hebeln und einem Einstiegssatz, läuft alles. Falls nicht, hilft der Abschnitt „Hilfe“ unten.</p>
+<label class="check"><input type="checkbox" data-s="s3"> Erledigt</label>
+</div>
+
+<div class="step" id="s4"><div class="num">4</div>
+<h2>Dashboard öffnen und als Lesezeichen speichern</h2>
+<a class="btn" href="https://claude.ai/artifact/66M92eNWMG58gxnwQqRdRu" target="_blank" rel="noopener">Hunter-Dashboard öffnen</a>
+<p class="small">Dort findest du deine Praxen nach Priorität und trägst ein, wie der Stand ist. Setz am besten gleich ein Lesezeichen (<kbd>Strg</kbd>/<kbd>⌘</kbd> + <kbd>D</kbd>).</p>
+<label class="check"><input type="checkbox" data-s="s4"> Erledigt</label>
+</div>
+
+<details open><summary>So arbeitest du danach mit Claude</summary>
+<p class="small">Schreib einfach normal, was du brauchst. Ein paar Beispiele:</p>
+<table>
+<tr><td>Anruf vorbereiten</td><td>„Bereite meinen Anruf bei Zahnarztpraxis Dr. Schmidt in Fulda vor.“</td></tr>
+<tr><td>Software herausfinden</td><td>„Welche Software nutzt die Praxis Dr. Weber in Göttingen?“</td></tr>
+<tr><td>Neue Praxen finden</td><td>„Finde 10 Zahnarztpraxen in PLZ 34 mit CHARLY oder Z1.“</td></tr>
+<tr><td>Einwand beantworten</td><td>„Die Praxis sagt: Wir sind mit Dampsoft zufrieden. Was antworte ich?“</td></tr>
+<tr><td>Status eintragen</td><td>„Setz Praxis Dr. Müller Würzburg auf Termin am 12.01., Notiz: Chef will Demo.“</td></tr>
+<tr><td>Meine Liste</td><td>„Ich bin Robin. Zeig mir meine A-Praxen.“</td></tr>
+</table>
+</details>
+
+<details><summary>Hilfe, wenn etwas nicht klappt</summary>
+<table>
+<tr><td>Ich finde „Plugins“ nicht in den Einstellungen.</td><td>Aktualisiere die Claude-App, oder nutze claude.ai im Browser. Hilft das nicht, melde dich bei der Vertriebsleitung. Dann wird das Plugin zentral für dich freigeschaltet.</td></tr>
+<tr><td>Der Download startet nicht.</td><td>Seite neu laden und noch einmal klicken. Klappt es weiter nicht, einen anderen Browser nehmen (Chrome, Edge, Safari) oder die Datei bei der Vertriebsleitung anfordern.</td></tr>
+<tr><td>Der Testsatz bringt keine Battlecard.</td><td>Ein <b>neues</b> Gespräch starten. In Einstellungen → Plugins prüfen, ob das Plugin eingeschaltet ist.</td></tr>
+<tr><td>Claude sagt, es kann nicht im Internet suchen.</td><td>Einstellungen → Funktionen → <b>Websuche</b> einschalten.</td></tr>
+<tr><td>Im Dashboard bleibt mein Status nicht gespeichert.</td><td>Dir fehlt das Schreibrecht. Die Vertriebsleitung muss dich im Dashboard als <b>Contributor</b> eintragen.</td></tr>
+</table>
+</details>
+
+<p class="small">Für Updates schickt dir die Vertriebsleitung diesen Link erneut. Dann einfach Schritt 1 und 2 wiederholen.</p>
+</main>
+<div class="toast" id="toast">Kopiert</div>
+<script src="plugin-data.js"></script>
+<script>
+const dlBtn=document.getElementById("dl"),dlMsg=document.getElementById("dlmsg");
+function pluginBytes(){const bin=atob(window.PLUGIN_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+let dlApi;
+dlBtn.addEventListener("click",async()=>{
+  dlMsg.textContent="";
+  if(dlApi===undefined){try{dlApi=await claude.use("downloads")}catch(e){dlApi=null}}
+  if(!dlApi){dlMsg.textContent="Der Download geht in dieser Ansicht nicht. Öffne die Seite in claude.ai am Computer, oder lass dir die Datei von der Vertriebsleitung schicken.";return}
+  try{
+    await dlApi.save({filename:"tomedo-dental-hunter.zip",data:pluginBytes()});
+    dlMsg.textContent="Gespeichert. Die Datei liegt jetzt in deinem Download-Ordner.";
+    const cb=document.querySelector('input[data-s="s1"]');if(!cb.checked){cb.checked=true;cb.dispatchEvent(new Event("change"))}
+  }catch(e){
+    const c=e&&e.code;
+    dlMsg.textContent=c==="declined"?"Abgebrochen. Klick noch einmal und bestätige mit „Speichern“.":
+      c==="rate_limited"?"Einen Moment warten und dann noch einmal klicken.":
+      c==="host_unavailable"?"Diese App kann keine Dateien speichern. Öffne die Seite bitte am Computer im Browser.":
+      "Der Download hat nicht geklappt. Lass dir die Datei von der Vertriebsleitung schicken.";
+  }
+});
+const KEY='hunter-install-steps';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+document.querySelectorAll('input[data-s]').forEach(cb=>{
+  const id=cb.dataset.s;cb.checked=!!st[id];document.getElementById(id).classList.toggle('done',cb.checked);
+  cb.addEventListener('change',()=>{st[id]=cb.checked;document.getElementById(id).classList.toggle('done',cb.checked);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}});
+});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(t)}catch(e){const r=document.createRange();r.selectNode(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}
+  const x=document.getElementById('toast');x.classList.add('on');setTimeout(()=>x.classList.remove('on'),1200);
+}));
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 {
   "name": "zollsoft-dental",
-  "owner": { "name": "zollsoft GmbH – Vertrieb Hunter-Team" },
+  "owner": {
+    "name": "zollsoft GmbH – Vertrieb Hunter-Team"
+  },
   "plugins": [
     {
       "name": "tomedo-dental-hunter",
@@ -8,5 +10,6 @@
       "description": "Akquise-Werkzeug für Dental-Hunter: Markt- und Wettbewerbswissen, Gesprächsvorbereitung, Praxisrecherche, Dashboard-Pflege.",
       "version": "0.1.0"
     }
-  ]
+  ],
+  "description": "Interne Claude-Plugins des zollsoft Dental-Vertriebs."
 }

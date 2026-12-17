@@ -15,11 +15,15 @@ Diese Anleitung ist für die Vertriebsleitung (einmalig verteilen) und für alle
 
 ## 2. Installation für Hunter
 
+> **Am einfachsten:** Die Installationsseite öffnen und den 4 Schritten folgen. Dort gibt es einen Download-Knopf, einen Testsatz zum Kopieren und eine Hilfe.
+> https://claude.ai/artifact/XfSrUnGtkn3SHFmK6ihbKK
+> (Die Vertriebsleitung muss die Seite einmal mit allen Huntern teilen, siehe Abschnitt 4.)
+
 ### Variante A: Claude Desktop / Cowork (empfohlen)
 
-1. Die Datei **`tomedo-dental-hunter.plugin`** herunterladen. Du bekommst sie per Slack oder aus dem gemeinsamen Drive.
-2. Die Datei in ein Claude-Gespräch ziehen, oder sie mit Doppelklick in der Claude-Desktop-App öffnen.
-3. In der Vorschau auf **„Installieren“ bzw. „Plugin hinzufügen“** klicken.
+1. Die Datei **`tomedo-dental-hunter.zip`** (oder `.plugin`) über die Installationsseite herunterladen. **Nicht entpacken.**
+2. In Claude: Einstellungen → Plugins → **Plugin hochladen**.
+3. Die Datei auswählen und auf **„Installieren“** klicken.
 4. Fertig. Unter Einstellungen → Plugins steht jetzt „tomedo-dental-hunter“.
 
 Ist das Plugin schon für die ganze Organisation freigeschaltet (Abschnitt 3, Variante A), entfallen die Schritte 1 bis 3. Dann muss es höchstens unter Einstellungen → Plugins eingeschaltet werden.
@@ -29,7 +33,7 @@ Ist das Plugin schon für die ganze Organisation freigeschaltet (Abschnitt 3, Va
 Diesen Weg nimmst du, wenn du den Ordner `tomedo-dental-hunter` lokal hast, etwa aus dem Git-Repository:
 
 ```bash
-claude plugin marketplace add ./tomedo-dental-hunter
+claude plugin marketplace add torstenluetkemeier-hue/zollsoft-dental-hunter
 claude plugin install tomedo-dental-hunter@zollsoft-dental
 ```
 
@@ -59,19 +63,16 @@ Die `.plugin`-Datei im Vertriebs-Slack-Kanal oder im Drive ablegen. Jeder Hunter
 
 1. Änderungen in den Dateien vornehmen. Neue Praxen, Gebiete oder Battlecards stehen in `skills/…/references/`.
 2. In `.claude-plugin/plugin.json` die Versionsnummer erhöhen, zum Beispiel `0.1.0` auf `0.2.0`.
-3. Neu packen:
-   ```bash
-   cd tomedo-dental-hunter
-   zip -r ../tomedo-dental-hunter.plugin . -x "*.DS_Store"
-   ```
-4. Wie oben neu verteilen.
+3. `./build.sh` ausführen. Das prüft das Plugin, packt es nach `dist/` und bettet es neu in die Installationsseite ein (`install-seite/`).
+4. Committen und pushen. Dann Claude bitten: „Veröffentliche install-seite neu als Artifact XfSrUnGtkn3SHFmK6ihbKK“. Alternativ die Datei aus `dist/` beim Admin neu hochladen.
 
 Den Stand im Dashboard (Status, Notizen, Wiedervorlagen) betrifft ein Plugin-Update nicht. Diese Daten liegen im Dashboard selbst.
 
 ---
 
-## 4. Dashboard teilen (einmalig, Vertriebsleitung)
+## 4. Dashboard und Installationsseite teilen (einmalig, Vertriebsleitung)
 
+0. Die Installationsseite öffnen (https://claude.ai/artifact/XfSrUnGtkn3SHFmK6ihbKK), auf **„Teilen“** klicken und alle Hunter hinzufügen. Hier reicht Leserecht.
 1. Das Dashboard öffnen: https://claude.ai/artifact/66M92eNWMG58gxnwQqRdRu
 2. Oben rechts auf **„Teilen“** klicken.
 3. Die Hunter einzeln oder als Gruppe hinzufügen, Recht **„Contributor“**.

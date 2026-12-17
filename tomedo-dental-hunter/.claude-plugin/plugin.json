@@ -12,5 +12,6 @@
     "akquise",
     "hunter"
   ],
-  "license": "LicenseRef-zollsoft-intern"
+  "license": "LicenseRef-zollsoft-intern",
+  "icon": ".claude-plugin/icon.png"
 }
