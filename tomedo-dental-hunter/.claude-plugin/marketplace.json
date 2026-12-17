@@ -8,7 +8,7 @@
       "name": "tomedo-dental-hunter",
       "source": "./",
       "description": "Akquise-Werkzeug für Dental-Hunter: Markt- und Wettbewerbswissen, Gesprächsvorbereitung, Praxisrecherche, Dashboard-Pflege.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ],
   "description": "Interne Claude-Plugins des zollsoft Dental-Vertriebs."

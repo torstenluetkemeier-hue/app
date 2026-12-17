@@ -55,7 +55,7 @@ Requires the claude-artifacts connector tools (`get_artifact`, `list_files`, `re
 2. Update `../dental-wissen/references/gebiete.md` accordingly.
 
 ### D) Wiederherstellen / neu veröffentlichen
-If the artifact was deleted or must be recreated: `publish_files` without slug, files `assets/index.html`
+If the artifact was deleted or must be recreated: `publish_files` without slug, files `assets/dashboard-index.html.txt` (served as `index.html`; the .txt ending only keeps the plugin package free of HTML)
 and `assets/praxen.json`, title "tomedo.dental Hunter-Dashboard", then `declare_capabilities` with
 `{"db":{"rules":[{"path":"","read":"view","write":"interact"}]}}`. Status data of the old artifact is not
 transferred. Afterwards update slug and URL in the skills dental-gespraech-vorbereiten, dental-praxen-recherchieren and dental-dashboard-pflegen.
