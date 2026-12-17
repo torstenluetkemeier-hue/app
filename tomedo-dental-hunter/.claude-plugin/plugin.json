@@ -1,0 +1,16 @@
+{
+  "name": "tomedo-dental-hunter",
+  "version": "0.1.0",
+  "description": "Akquise-Werkzeug für das zollsoft Hunter-Team: Wissen zu Zahnarztsoftware-Markt und Wettbewerb, Gesprächsvorbereitung mit Battlecards, Recherche von Zahnarztpraxen inkl. Software-Erkennung und Pflege des tomedo.dental Hunter-Dashboards.",
+  "author": {
+    "name": "zollsoft GmbH – Vertrieb Hunter-Team"
+  },
+  "keywords": [
+    "tomedo.dental",
+    "zahnarztsoftware",
+    "vertrieb",
+    "akquise",
+    "hunter"
+  ],
+  "license": "LicenseRef-zollsoft-intern"
+}

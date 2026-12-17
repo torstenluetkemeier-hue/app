@@ -1,0 +1,12 @@
+{
+  "name": "zollsoft-dental",
+  "owner": { "name": "zollsoft GmbH – Vertrieb Hunter-Team" },
+  "plugins": [
+    {
+      "name": "tomedo-dental-hunter",
+      "source": "./",
+      "description": "Akquise-Werkzeug für Dental-Hunter: Markt- und Wettbewerbswissen, Gesprächsvorbereitung, Praxisrecherche, Dashboard-Pflege.",
+      "version": "0.1.0"
+    }
+  ]
+}

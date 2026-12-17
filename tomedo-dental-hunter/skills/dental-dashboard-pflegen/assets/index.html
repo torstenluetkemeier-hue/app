@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tomedo.dental Hunter-Dashboard</title>
+<meta name="claude:search" content="Arbeits-Dashboard für Hunter im Vertrieb von Zahnarztsoftware: Gebietsübersicht mit Praxiszahlen und Softwareverteilung je Region, filterbare Praxisliste mit Software-Hinweisen, Priorität und Status, Battlecards zu Wettbewerbern und ein Akquiseleitfaden. Ähnlich einem einfachen CRM oder Lead-Tracker für Zahnarztpraxen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f5f9,#121019);--surface:light-dark(#fff,#1c1926);--ink:light-dark(#1b1726,#ebe7f5);--muted:light-dark(#5f5a6e,#a49eb5);--line:light-dark(#e1dde9,#332e42);
+ --accent:light-dark(#5b3aa8,#b29cf0);--accent-ink:light-dark(#fff,#140f22);--soft:light-dark(#ece6fa,#2a2340);--band:light-dark(#3b2575,#241a44);
+ --good:light-dark(#1f7a3f,#5cc27e);--warn:light-dark(#a86400,#e3a246);--bad:light-dark(#b3261e,#f07a71);
+ --c1:#5b3aa8;--c2:#2a78c8;--c3:#e07a2e;--c4:#2f9e8f;--c5:#c4477c;--c6:#8a8f2a;--c0:light-dark(#c9c4d4,#4a445a);
+ --display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",Arial,Helvetica,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--accent)}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+header{background:var(--band);color:#fff;padding:18px 20px 0}
+header .in{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(28px,4vw,42px)/1.05 var(--display);margin:0}
+header p{margin:6px 0 14px;color:#d9d0f3;max-width:70ch}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:10px 14px;color:#e6defa;text-decoration:none;border-radius:8px 8px 0 0;font-weight:500;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:18px}
+h2{font:700 26px/1.1 var(--display);margin:0 0 6px;text-wrap:balance}
+h3{font:600 18px/1.2 var(--display);margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 12px;max-width:80ch}
+.note{color:var(--muted);font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:700 30px/1.1 var(--display)}
+.kpi span{color:var(--muted);font-size:13px}
+.kpi.hi{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.kpi.hi span{color:inherit;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,input,textarea,button{font:inherit;color:inherit;font-size:16px}
+select,input,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:8px 12px;min-height:44px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip.A{background:var(--accent);color:var(--accent-ink)}.chip.B{background:color-mix(in srgb,var(--warn) 25%,transparent)}.chip.C{background:var(--soft)}
+.chip.good{background:color-mix(in srgb,var(--good) 22%,transparent)}.chip.bad{background:color-mix(in srgb,var(--bad) 22%,transparent)}
+.cards{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.card .hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px}
+.card details summary{cursor:pointer;color:var(--accent);font-weight:500;min-height:32px}
+.st{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}
+.st button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.st textarea{flex:1 1 100%;min-height:44px}
+.hidden{display:none!important}
+.prose{max-width:78ch}
+.prose li{margin:3px 0}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:12px 14px}
+.step h3{font-size:17px}
+.quote{background:var(--soft);border-radius:8px;padding:10px 12px;margin:8px 0}
+.bc{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.bc .card h3{display:flex;justify-content:space-between;gap:8px}
+.saved{color:var(--good);font-size:13px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);max-width:560px;width:calc(100% - 24px)}
+dialog form{display:grid;gap:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.row{grid-template-columns:6.5em minmax(0,1fr) 3.5em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="in">
+<h1>tomedo.dental: Zahnarztpraxen gezielt angehen</h1>
+<p>Rund 34.000 Zahnarztpraxen rechnen elektronisch ab, 70 % davon mit DS-Win, Z1 oder CHARLY – für alle drei gibt es unsere Datenübernahme. Gebiet wählen, Praxis priorisieren, Status pflegen.</p>
+<nav aria-label="Ansicht">
+<a href="#gebiete" data-v="gebiete">Gebiete</a>
+<a href="#praxen" data-v="praxen">Praxisliste</a>
+<a href="#wettbewerb" data-v="wettbewerb">Battlecards</a>
+<a href="#leitfaden" data-v="leitfaden">Leitfaden</a>
+<a href="#markt" data-v="markt">Markt</a>
+</nav></div></header>
+<main>
+
+<!-- GEBIETE -->
+<section id="v-gebiete">
+ <div class="bar" style="margin-bottom:14px">
+  <label for="who">Ich bin:</label>
+  <select id="who"></select>
+  <span class="note" id="dbstate">Status wird geladen …</span>
+ </div>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid" style="margin-top:16px">
+  <div class="panel">
+   <h2 id="g-title">Softwareverteilung im Gebiet</h2>
+   <p class="sub">Anteil der KCH-Abrechnungen je System in den KZV-Bereichen des Gebiets, gewichtet (KZBV EDV-Statistik Q4/2025, Top 3 je KZV, Rest = übrige Systeme).</p>
+   <div id="g-mix"></div>
+  </div>
+  <div class="panel">
+   <h2>Pipeline der recherchierten Praxen</h2>
+   <p class="sub">Status aus dem Dashboard, für alle Hunter sichtbar.</p>
+   <div class="rows" id="g-pipe"></div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <h2>Alle Gebiete im Vergleich</h2>
+  <p class="sub">Geschätzte Zahnarzt-Praxiseinheiten je Hunter: KCH-Abrechnungen je KZV, nach PLZ-Leitzonen grob aufgeteilt (Schätzung, ±15 %). Recherchiert = Praxen mit Fundstelle in dieser Liste.</p>
+  <div class="scroll"><table class="stack" id="t-gebiete"><thead><tr><th>Hunter</th><th>PLZ-Leitzonen</th><th>KZV-Bereiche</th><th class="num">Praxen (geschätzt)</th><th>Stärkstes System</th><th class="num">Recherchiert</th><th class="num">A-Prio</th><th class="num">In Bearbeitung</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<!-- PRAXEN -->
+<section id="v-praxen" class="hidden">
+ <h2>Praxisliste</h2>
+ <p class="sub">Öffentlich gefundene Hinweise (Stellenanzeigen, Herstellerreferenzen, Praxis-Websites). Jede Software-Angabe hat eine Quelle – vor dem Anruf kurz prüfen. Sortiert nach Priorität.</p>
+ <div class="bar">
+  <select id="f-hunter" aria-label="Hunter"></select>
+  <select id="f-sw" aria-label="Software"></select>
+  <select id="f-prio" aria-label="Priorität"><option value="">Alle Prioritäten</option><option>A</option><option>B</option><option>C</option></select>
+  <select id="f-st" aria-label="Status"></select>
+  <input id="f-q" type="search" placeholder="Praxis, Ort, PLZ …" aria-label="Suche">
+  <button id="add" class="pri">Praxis hinzufügen</button>
+ </div>
+ <p class="note" id="cnt"></p>
+ <div class="cards" id="list"></div>
+ <p><button id="more" class="hidden">Weitere anzeigen</button></p>
+</section>
+
+<!-- WETTBEWERB -->
+<section id="v-wettbewerb" class="hidden">
+ <h2>Battlecards: Welches System hat die Praxis – und was sagen wir?</h2>
+ <p class="sub">Kurz: Erkennen, Hebel ansprechen, Einwand vorwegnehmen. Fakten aus Fachpresse, KZBV und Herstellerangaben (Stand 12/2026); Herstellerangaben sind als solche gekennzeichnet.</p>
+ <div class="panel" style="margin-bottom:16px">
+  <h3>Wo tomedo.dental gewinnt</h3>
+  <ul class="prose" id="usps"></ul>
+ </div>
+ <div class="panel" style="margin-bottom:16px">
+  <h3>Vergleich: tomedo.dental und alle relevanten Systeme</h3>
+  <p class="sub">Marktanteil = KCH-Abrechnungen Q4/2025 (KZBV). Technik und Konditionen laut Hersteller, Fachpresse und Vergleichsportalen; „?“ = nicht öffentlich belegt.</p>
+  <div class="scroll"><table class="stack" id="t-vgl"><thead><tr><th>System</th><th class="num">Anteil</th><th>Trend 23→25</th><th>Plattform</th><th>Mac / iPad</th><th>Mindestlaufzeit</th><th>KI (Stand 2026)</th><th>MKG</th><th>Datenübernahme zu uns</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div class="bc" id="bc"></div>
+ <div class="panel" style="margin-top:16px">
+  <h3>Ehrlich bleiben: Was wir (noch) nicht zusagen</h3>
+  <ul class="prose" id="gaps"></ul>
+ </div>
+</section>
+
+<!-- LEITFADEN -->
+<section id="v-leitfaden" class="hidden">
+ <h2>Akquiseleitfaden Zahnarztpraxis</h2>
+ <p class="sub">Ziel des Hunters: ein qualifizierter Erstcall-Termin für den Dental-Vertrieb – nicht das Verkaufsgespräch selbst. Ziel 2027: rund ein Drittel von 750 Dental-Leads aus dem Hunter-Team.</p>
+ <div class="steps" id="steps"></div>
+ <div class="grid" style="margin-top:16px">
+  <div class="panel prose">
+   <h3>Gesprächseinstieg am Telefon (Rezeption)</h3>
+   <div class="quote">„Guten Tag, [Name] von tomedo aus Jena. Wir unterstützen Zahnarztpraxen bei Abrechnung und Dokumentation – ich habe eine kurze Frage an Dr. [Name] zur Praxissoftware. Wann erreiche ich sie/ihn am besten für zwei Minuten?“</div>
+   <p>Nicht verkaufen, sondern Termin für den Rückruf sichern. Rezeption ist Verbündete: <b>„Mit welchem Programm arbeiten Sie gerade – und was nervt im Alltag am meisten?“</b> liefert oft schon System und Schmerzpunkt.</p>
+   <h3>Entscheider (Inhaber:in, Praxismanager:in)</h3>
+   <div class="quote">„Viele Praxen schauen sich gerade wegen der Festzuschuss-Kürzung ab Januar und des EBZ-Updates ihre Abläufe an. Sie arbeiten mit [System] – wir übernehmen die Daten aus [System] mit eigenem Konverter. Ich würde Ihnen gern 20 Minuten mit unserer Dental-Kollegin anbieten, ganz unverbindlich, inklusive kostenloser Test-Datenübernahme.“</div>
+   <h3>Qualifizierungsfragen (in kuto/HubSpot dokumentieren)</h3>
+   <ol>
+    <li>Welches System, seit wann, welche Version (Z1 oder Z1.PRO, DS-Win oder DS4)?</li>
+    <li>Vertragsende / Kündigungsfrist (DS-Win: 6 Monate zum Jahresende, CHARLY &amp; teemer: 2 Jahre)?</li>
+    <li>Anzahl Zahnärzt:innen, Behandlungszimmer, Standorte; MKG-Anteil?</li>
+    <li>Hardware: Windows oder schon Apple? Server-Alter? Konnektor/Karten getauscht?</li>
+    <li>Röntgen/DVT-Software und Hersteller (Sirona, Carestream, Dürr, Vatech)?</li>
+    <li>Größter Schmerz: Abrechnung, Personal, Termine, TI-Störungen, Kosten?</li>
+    <li>Anstehendes Ereignis: Übernahme, Neugründung, Umbau, BAG-Zusammenschluss, Ruhestand?</li>
+    <li>Wer entscheidet – und wer muss noch dabei sein (Praxismanagerin, Partner)?</li>
+   </ol>
+  </div>
+  <div class="panel prose">
+   <h3>Einwände – und kurze Antworten</h3>
+   <dl id="einw"></dl>
+   <h3 style="margin-top:14px">Übergabe an den Dental-Vertrieb</h3>
+   <ul>
+    <li><b>Termin gebucht?</b> Erstcall direkt im Kalender der zuständigen Dental-Vertrieblerin buchen (Regel: keine Präsentation ohne Erstcall).</li>
+    <li><b>Gebiet ohne Dental-Vertrieb</b> (u. a. Bayern, VG 3/5/6): an Stefanie Peschel (Dispatching) bzw. Backoffice.</li>
+    <li><b>Pflichtinfos im Lead:</b> System + Version, Vertragsende, Zahnärzt:innen/Zimmer, Hardware, Röntgen, Anlass, Entscheider, nächster Schritt.</li>
+    <li><b>Lead zählt</b>, wenn durch Vermittlung des Hunters eine Online- oder Vor-Ort-Präsentation stattfindet.</li>
+    <li>Kein Termin? Wiedervorlage mit Datum setzen – idealerweise 7–9 Monate vor Vertragsende.</li>
+   </ul>
+   <p class="note">Vertrieb Dental: 03641 79 79 362 · vertrieb.dental@zollsoft.de</p>
+  </div>
+ </div>
+ <div class="panel prose" style="margin-top:16px">
+  <h3>Woche eines Dental-Hunters (Vorschlag)</h3>
+  <ul>
+   <li><b>Mo:</b> 10 A-Praxen aus dem Dashboard ziehen, Quelle prüfen, Website/Google-Bewertungen lesen (5 Min. je Praxis).</li>
+   <li><b>Di–Do:</b> Telefonblöcke 8:00–9:30 und 12:30–14:00 (Behandlungspausen), Besuche bei A-Praxen auf der Route kombinieren.</li>
+   <li><b>Fr:</b> Status im Dashboard nachpflegen, Wiedervorlagen setzen, neue Praxen mit Fundstelle ergänzen.</li>
+   <li><b>Software in 2 Minuten erkennen:</b> Datenschutzerklärung und Online-Termin der Praxis-Website prüfen – „termin.dampsoft.net“ bzw. „DAMPSOFT GmbH … Online-Terminmanagement“ = Dampsoft, „O-TIS“ / online-tis.de = EVIDENT, ClickDoc = CGM. Danach Stellenanzeigen („Kenntnisse in …“).</li>
+   <li><b>Recherchequellen:</b> Stellenanzeigen („ZFA“ + Systemname + Ort), Praxis-Websites (Karriere, Datenschutz, Online-Termin), Praxisbörsen (Übernahmen), Gründerseminare, Dental-Depots, Fachdental-Messen.</li>
+  </ul>
+ </div>
+</section>
+
+<!-- MARKT -->
+<section id="v-markt" class="hidden">
+ <h2>Dampsoft und CGM teilen sich 61 % des Markts – CGM verliert, Cloud wächst</h2>
+ <p class="sub">KZBV EDV-Statistik: elektronisch eingereichte KCH-Abrechnungen (≈ Praxiseinheiten), Q4/2025, ohne KFO-Spezialsoftware.</p>
+ <div class="kpis" id="mkpis"></div>
+ <div class="grid" style="margin-top:16px">
+  <div class="panel"><h3>Marktanteile 2025</h3><p class="sub">Anzahl Praxiseinheiten · Veränderung 2023→2025</p><div class="rows" id="mshare"></div></div>
+  <div class="panel prose"><h3>Was Wechsel auslöst (2026/2027)</h3><ul id="trends"></ul></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <h3>KZV-Bereiche: Praxen und führende Systeme</h3>
+  <div class="scroll"><table class="stack" id="t-kzv"><thead><tr><th>KZV</th><th class="num">Praxen 2025</th><th class="num">Δ seit 2021</th><th>Top 3 Systeme (Anteil)</th><th>Hunter</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Quellen: KZBV EDV-Statistik 2021–2025 (kzbv.de), KZBV Aktionsplan Sicherstellung 2025–2030, KZBV Jahrbuch 2025, zm-online, zwp-online. Eigene Berechnungen der Veränderungsraten.</p>
+ </div>
+</section>
+</main>
+
+<dialog id="dlg"><form id="addf">
+ <h3>Praxis hinzufügen</h3>
+ <input name="praxis" placeholder="Praxisname" required>
+ <div class="bar"><input name="plz" placeholder="PLZ" inputmode="numeric" pattern="[0-9]{5}" required style="width:7em"><input name="ort" placeholder="Ort" required style="flex:1"></div>
+ <select name="software" id="addsw"></select>
+ <input name="quelle" placeholder="Quelle (URL der Fundstelle)">
+ <input name="evidenz" placeholder="Hinweis, z. B. Stellenanzeige 11/2026 nennt DS-Win">
+ <input name="anlass" placeholder="Anlass (Übernahme, Neugründung …)">
+ <select name="typ"><option>Einzelpraxis</option><option>BAG</option><option>ZMVZ</option><option>unbekannt</option></select>
+ <div class="bar"><button type="submit" class="pri">Speichern</button><button type="button" id="cancel">Abbrechen</button><span class="note" id="addmsg"></span></div>
+</form></dialog>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+
+/* ---------- Stammdaten ---------- */
+const HUNTER={
+ Lena:{z:'03, 04*, 10, 12–19, 39',k:{Berlin:1,Brandenburg:1,'Mecklenburg-Vorpommern':.85,'Sachsen-Anhalt':.5,Sachsen:.25}},
+ Justin:{z:'01, 02, 04*, 06–09, 98, 99',k:{Sachsen:.75,'Thüringen':1,'Sachsen-Anhalt':.5}},
+ Dennis:{z:'20–25, 29–31, 37, 38',k:{Hamburg:1,'Schleswig-Holstein':1,Niedersachsen:.6,'Mecklenburg-Vorpommern':.15}},
+ Michael:{z:'26–28, 32, 33, 44–46, 48, 49, 58, 59',k:{Bremen:1,Niedersachsen:.4,'Westfalen-Lippe':.85,Nordrhein:.2}},
+ 'André':{z:'40–42, 47, 50–54, 66–69',k:{Nordrhein:.8,'Rheinland-Pfalz':.4,Saarland:1,'Baden-Württemberg':.1}},
+ Jonas:{z:'34–36, 55–57, 60, 61, 63–65',k:{Hessen:1,'Rheinland-Pfalz':.6,'Westfalen-Lippe':.15}},
+ Robin:{z:'70–79, 88, 89, 97',k:{'Baden-Württemberg':.9,Bayern:.1}},
+ Christian:{z:'80–87, 90–96 (vorher Michel)',k:{Bayern:.9}}
+};
+const HN=Object.keys(HUNTER);
+const zoneHunter=plz=>{const z=+String(plz).slice(0,2);if(isNaN(z))return'';
+ const m=[[[1,2,6,7,8,9,98,99],'Justin'],[[3,4,10,12,13,14,15,16,17,18,19,39],'Lena'],[[20,21,22,23,24,25,29,30,31,37,38],'Dennis'],[[26,27,28,32,33,44,45,46,48,49,58,59],'Michael'],[[40,41,42,47,50,51,52,53,54,66,67,68,69],'André'],[[34,35,36,55,56,57,60,61,63,64,65],'Jonas'],[[70,71,72,73,74,75,76,77,78,79,88,89,97],'Robin'],[[80,81,82,83,84,85,86,87,90,91,92,93,94,95,96],'Christian']];
+ for(const[a,h]of m)if(a.includes(z))return h;return''};
+
+const KZV=[ // Praxen Q4/2021, Q4/2025, Top3
+ ['Bayern',6037,5652,[['DS-Win',36.7],['Z1',17.6],['CHARLY',10.9]]],
+ ['Baden-Württemberg',4608,4328,[['DS-Win',36.3],['Z1',18.6],['CHARLY',16.0]]],
+ ['Nordrhein',4182,3857,[['DS-Win',33.8],['Z1',28.0],['CHARLY',12.0]]],
+ ['Niedersachsen',3273,3016,[['DS-Win',40.4],['Z1',21.7],['CHARLY',11.1]]],
+ ['Westfalen-Lippe',3183,2967,[['DS-Win',32.4],['Z1',28.2],['CHARLY',11.3]]],
+ ['Hessen',2730,2547,[['DS-Win',34.7],['Z1',24.7],['CHARLY',13.4]]],
+ ['Sachsen',2274,1977,[['DS-Win',27.4],['Z1',23.2],['ivoris',11.8]]],
+ ['Berlin',1994,1813,[['DS-Win',31.1],['Z1',30.8],['DENSoffice',10.4]]],
+ ['Rheinland-Pfalz',1546,1424,[['DS-Win',37.9],['Z1',29.6],['CHARLY',9.4]]],
+ ['Schleswig-Holstein',1206,1105,[['DS-Win',63.9],['Z1',13.6],['CHARLY',5.7]]],
+ ['Brandenburg',1131,981,[['Z1',32.0],['DS-Win',30.5],['LinuDent',7.9]]],
+ ['Sachsen-Anhalt',1159,976,[['Z1',39.6],['DS-Win',23.6],['DENSoffice',8.6]]],
+ ['Thüringen',1176,964,[['Z1',29.4],['DS-Win',28.6],['DENSoffice',7.9]]],
+ ['Hamburg',986,917,[['DS-Win',49.1],['Z1',17.9],['CHARLY',12.1]]],
+ ['Mecklenburg-Vorpommern',815,694,[['Z1',29.8],['DS-Win',22.8],['D1',14.8]]],
+ ['Saarland',401,365,[['DS-Win',40.3],['diosZX',31.2],['Z1',9.6]]],
+ ['Bremen',252,228,[['DS-Win',41.2],['Z1',21.9],['CHARLY',9.7]]]
+];
+const SHARE=[['DS-Win (Dampsoft)',12015,35.54,'0 %'],['Z1 / Z1.PRO (CGM)',8027,23.74,'−7 %'],['CHARLY (solutio)',3442,10.18,'−2 %'],['EVIDENT',2491,7.37,'−1 %'],['DENSoffice',1737,5.14,'−3 %'],['LinuDent (Pharmatechnik)',1049,3.10,'−7 %'],['D1',852,2.52,'−13 %'],['ivoris (Computer konkret)',820,2.43,'−6 %'],['teemer (Cloud)',524,1.55,'+73 %'],['diosZX (Spitta)',519,1.54,'−23 %'],['CHREMASOFT (CGM)',514,1.52,'−43 %'],['ErgoDent (eingestellt)',360,1.06,'−8 %'],['DS4 (Dampsoft Web)',138,.41,'+1.155 %'],['tomedo DENTAL',15,.04,'+650 %']];
+const TRENDS=[
+ '<b>Abkündigungen:</b> ErgoDent stellt ein (≈360 Praxen, Dampsoft ist Nachfolgepartner), CGM lässt CHREMASOFT, Z1, HIGHDENT auslaufen (Z1 → Z1.PRO), Dampsoft schiebt DS-Win → DS4, BDV VISIdent → VISInext. Über 1.000 Praxen müssen ohnehin migrieren – dann können sie auch zu uns wechseln.',
+ '<b>GKV-Spargesetz (BStabG):</b> Festzuschüsse für Zahnersatz sinken ab 01.01.2027 um 10 Prozentpunkte, Punktwerte 2027–2029 unter Grundlohnrate. Praxen müssen effizienter werden und mehr Privatleistungen sauber abrechnen.',
+ '<b>EBZ-Pflichtupdate zum 01.01.2027</b> und ePA-Pflicht (seit 01.01.2026 drohen 1 % Honorarkürzung bei Nichtnutzung).',
+ '<b>TI-Hardware:</b> gSMC-KT (RSA) bis 31.12.2026 tauschen, Konnektoren laufen aus, TI-Gateway kommt – Anlass, das ganze Setup neu zu denken.',
+ '<b>Windows 10</b> ohne Support seit 14.10.2025: alte Server und Rechner stehen zum Tausch an – der Moment für Apple-Hardware.',
+ '<b>Generationswechsel:</b> ≈2.000 Zahnärzt:innen scheiden jährlich aus, Ø-Alter 50,4 Jahre – viele Übernahmen, junge Übernehmer sind Apple-affin.',
+ '<b>Konsolidierung:</b> Praxiszahl −8,5 % seit 2021 (Ost bis −18 %), Praxen werden größer (1,7 → 1,85 Zahnärzt:innen), ≈1.500 Z-MVZ, ein Drittel davon mit Investor.'
+];
+
+const SW=['Dampsoft DS-Win','Dampsoft DS4','CGM Z1','CGM Z1.PRO','CGM (Altprodukt)','solutio CHARLY','evident','DENSoffice','LinuDent','D1','ivoris','teemer','ErgoDent','andere','unbekannt','tomedo.dental'];
+const swKey=s=>{s=(s||'').toLowerCase();
+ if(s.includes('tomedo'))return'tomedo.dental';if(s.includes('ds4'))return'Dampsoft DS4';if(s.includes('dampsoft')||s.includes('ds-win')||s.includes('ds win'))return'Dampsoft DS-Win';
+ if(s.includes('z1.pro')||s.includes('z1 pro'))return'CGM Z1.PRO';if(s.includes('z1'))return'CGM Z1';if(s.includes('chrema')||s.includes('highdent')||s.includes('xdent')||s.includes('cgm'))return'CGM (Altprodukt)';
+ if(s.includes('charly')||s.includes('solutio'))return'solutio CHARLY';if(s.includes('evident'))return'evident';if(s.includes('dens'))return'DENSoffice';if(s.includes('linudent'))return'LinuDent';
+ if(/\bd1\b/.test(s))return'D1';if(s.includes('ivoris'))return'ivoris';if(s.includes('teemer'))return'teemer';if(s.includes('ergodent'))return'ErgoDent';if(!s||s.includes('unbekannt'))return'unbekannt';return'andere'};
+const SWBASE={'ErgoDent':45,'CGM (Altprodukt)':40,'CGM Z1':32,'Dampsoft DS-Win':28,'solutio CHARLY':30,'evident':26,'CGM Z1.PRO':22,'Dampsoft DS4':12,'DENSoffice':16,'LinuDent':16,'D1':18,'ivoris':14,'teemer':8,'andere':20,'unbekannt':15,'tomedo.dental':0};
+const HOOK={
+ 'Dampsoft DS-Win':'DS-Win wird zum Altsystem, Dampsoft schiebt Richtung DS4 – die Migration kommt ohnehin. Wir übernehmen DS-Win-Daten mit eigenem Konverter. Kündigung: 6 Monate zum Jahresende → jetzt für 2027/2028 vormerken.',
+ 'Dampsoft DS4':'Frisch auf DS4 migriert – eher Beziehungsaufbau, Wiedervorlage in 18–24 Monaten.',
+ 'CGM Z1':'CGM überführt Z1 in Z1.PRO – Umstellung steht ohnehin an. Statt CGM-interner Migration: Wechsel mit unserem Z1-Konverter inkl. Praxisarchiv.',
+ 'CGM Z1.PRO':'Z1.PRO: Windows-Server + MS SQL, ePA teils extra lizenziert, 12 Monate Mindestlaufzeit. Hebel: Gesamtkosten, KI ohne Aufpreis, iPad-Workflows.',
+ 'CGM (Altprodukt)':'Auslaufendes CGM-Produkt (CHREMASOFT/HIGHDENT …): Wechsel ist Pflicht – jetzt Alternative zeigen, bevor CGM migriert.',
+ 'solutio CHARLY':'Häufig schon Mac-Praxen – der Umstieg auf eine native Apple-Lösung ist kein Hardwaresprung. CHARLY-Konverter vorhanden; EBZ-Module dort mit eigener Pflegegebühr, 2 Jahre Laufzeit → Vertragsende erfragen.',
+ 'evident':'evident-Konverter vorhanden. evident läuft auf Windows/Terminalserver; neue Geschäftsführung seit 05/2026. Hebel: moderne Bedienung, iPad, KI inklusive, MKG-Modus.',
+ 'DENSoffice':'Kein eigener Konverter bestätigt – vorher mit DKV-Team (#dental-dkv) klären. Hebel: Apple-Workflows, TI-Score, monatlich kündbar.',
+ 'LinuDent':'Kein eigener Konverter bestätigt – DKV-Team fragen. Hebel: Bedienung, KI ohne Aufpreis.',
+ 'D1':'Schrumpfendes System (−13 % in 2 Jahren). Konverter vorab beim DKV-Team klären.',
+ 'ivoris':'ivoris ohne gekennzeichnete Systemwechselschnittstelle – Datenübernahme vorab klären.',
+ 'teemer':'Cloud-Kunde mit 2 Jahren Laufzeit + 6 Monaten Kündigungsfrist: Vertragsende erfragen, Wiedervorlage. Hebel: MKG fehlt bei teemer, iPad-Workflows.',
+ 'ErgoDent':'ErgoDent stellt ein, Dampsoft wird als Nachfolger empfohlen – wir sind die moderne Alternative. Höchste Dringlichkeit.',
+ 'unbekannt':'System zuerst erfragen (Rezeption): „Mit welchem Programm arbeiten Sie?“',
+ 'andere':'Kleinanbieter: Abkündigungsrisiko ansprechen, Datenübernahme vorab mit DKV-Team klären.',
+ 'tomedo.dental':'Bestandskunde/Referenz – nicht akquirieren, ggf. als Referenz nutzen.'
+};
+const STATUS=[['neu','Neu'],['kontakt','Kontaktiert'],['termin','Termin/Erstcall'],['uebergeben','An Dental-Vertrieb'],['wv','Wiedervorlage'],['kein','Kein Interesse'],['falsch','Daten falsch']];
+const SL=Object.fromEntries(STATUS);
+
+function score(p){if(p.swk==='tomedo.dental')return 0;let s=SWBASE[p.swk]??15;const a=(p.anlass||'').toLowerCase();
+ if(/gründ|neugr|übernahm|uebernahm|eröffn|nachfolg/.test(a))s+=30;else if(a.trim())s+=8;
+ if(/zmvz|mvz|bag/i.test(p.typ||''))s+=10;s+={hoch:12,mittel:6}[p.konfidenz]||0;return Math.min(100,s)}
+const prio=s=>s>=55?'A':s>=38?'B':'C';
+
+/* ---------- Battlecards ---------- */
+const USPS=[
+ '<b>Native Apple-Software (Mac, iPad, iPhone):</b> Anamnese, Aufklärung (Thieme, 17 Sprachen), KVA-Unterschrift und PA-Befund direkt am iPad – kein Windows-Server, kein Terminalserver.',
+ '<b>KI ohne Aufpreis in der Miete:</b> Sprechstunden-Assistent, Kartei-Chat, PA-Sprachbefundung; BEMA/GOZ-Vorschläge aus der Sprachdoku. Wettbewerber verkaufen KI meist als Zusatzmodul.',
+ '<b>Datenübernahme aus DS-Win, Z1 (inkl. Praxisarchiv), CHARLY und evident</b> mit eigenem Konverter – das deckt rund 77 % des Markts ab. Test-Datenübernahme und Apple-Leihgerät kostenlos.',
+ '<b>Monatlich kündbar, keine Lizenz- oder Updatekosten, 30 Tage Geld-zurück</b> – gegenüber 12–24 Monaten Mindestlaufzeit bei Z1.PRO, CHARLY und teemer.',
+ '<b>TI komplett integriert</b>, Spitzenplatz im TI-Score, eigene KIM-Adresse; ePA, eArztbrief, E-Rezept, EBZ (KCH, KBR, PAR, ZE).',
+ '<b>MKG und MVZ:</b> KZV- und KV-Abrechnung in einem System, Hybrid-DRG-Modul inklusive; Zahn- und Humanmedizin auf einem Server mit gemeinsamem Patientenstamm.',
+ '<b>Factoring angebunden:</b> BFS health finance, DZR, Health AG, Nelly. Support von ehemaligen ZFA, Hotline Mo–Fr 6:30–19 Uhr, Schulung vor Ort.'
+];
+const GAPS=[
+ 'Nur Apple-Hardware: Windows-Clients bleiben nicht nutzbar (Mac ab M1, 16 GB). Bei großen Windows-Praxen Hardwarekosten offen ansprechen – Leihgerät anbieten.',
+ 'KFO: nur diagnostische Leistungen in Zertifizierung – keine volle KFO zusagen.',
+ 'Noch offen: eLABZ, dentale PACS-/DVT-Anbindung, vollständige Carestream-Anbindung, Röntgenbilder am iPad, Warenwirtschaft, automatische Berechnung von Privatplänen, Leistungskomplexe in der Datenübernahme.',
+ 'Datenübernahme ohne grafische Zahnbefunde und ohne KCH-Pläne außerhalb EBZ; für DENSoffice, LinuDent, ivoris, D1, teemer kein Konverter bestätigt.',
+ 'BStabG-Festzuschüsse ab 01.01.2027 und Cockpit für Zahnärzt:innen: aktuellen Stand vor Zusage beim Dental-Vertrieb erfragen.',
+ 'Keine Cloud-Variante für Dental (tomedo.air ist Humanmedizin) – Backup über tomedo.CloudBackup.'
+];
+const BC=[
+ {n:'Dampsoft DS-Win / DS4',s:'35,9 % · Marktführer in 13 von 17 KZVen',e:'Stellenanzeigen „DS-Win“, „Dampsoft“; Schleswig-Holstein 64 %, Hamburg 49 %.',h:['DS-Win ist Windows/On-Premise; Dampsoft drängt auf DS4 → Umstellung kommt ohnehin.','Kündigung 6 Monate zum Jahresende: jetzt Vertragsende 2027 erfragen.','Unser DS-Win-Konverter ist erprobt (eigene Jira-Komponente).'],o:'„Dampsoft ist Marktführer, das läuft doch.“ → „Absolut – und genau deshalb lohnt der Vergleich, bevor Sie ohnehin auf DS4 umziehen: einmal umstellen, dann auf iPad und KI ohne Aufpreis.“',w:'Dampsoft hat eLABZ und KI-Doku (AIVA), DS4 läuft im Browser.'},
+ {n:'CGM Z1 / Z1.PRO',s:'25,3 % (Konzern) · verliert ≈500 Praxen/Jahr',e:'„Z1“, „Z1.PRO“, KoCoBox-Konnektor, ClickDoc-Online-Termine. Stark im Osten (TH, ST, BB, MV).',h:['Z1 wird in Z1.PRO überführt – Migration mit Schulung steht ohnehin an.','Z1.PRO: Windows Server + MS SQL, 12 Monate Mindestlaufzeit, ePA teils extra lizenziert.','CGM seit 2025 nicht mehr börsennotiert, Finanzinvestor CVC beteiligt – Unsicherheit bei Preisen.','Konverter inkl. Praxisarchiv (Z1 pro+) vorhanden.'],o:'„Wir bekommen Z1.PRO doch automatisch.“ → „Automatisch heißt: neue Oberfläche, neue Schulung, neuer Vertrag. Wenn Sie ohnehin umlernen, dann auf das modernere System.“',w:'Großer Funktionsumfang (Filialen, MKG), Nostic KI-Röntgen, eigene TI-Hardware.'},
+ {n:'solutio CHARLY',s:'10,2 % · stark in BW (16 %), Hessen',e:'„charly“ in Stellenanzeigen; Praxen mit Macs (CHARLY läuft als einziges etabliertes System auch auf macOS).',h:['Mac-Praxis: Umstieg ohne Hardwarewechsel möglich – stärkstes Argument!','EBZ-Module mit eigener monatlicher Pflegegebühr, 2 Jahre Erstlaufzeit – Gesamtkosten vergleichen.','Keine native iPad-App mit vollem Workflow, keine Cloud.','CHARLY-Konverter vorhanden.'],o:'„CHARLY läuft doch auch auf dem Mac.“ → „Ja, als Client-Server-Anwendung. tomedo.dental ist für Mac und iPad gebaut – zeigen wir Ihnen in 20 Minuten am iPad.“',w:'Etabliert, Controlling (MIS), Sprachsteuerung.'},
+ {n:'EVIDENT',s:'7,4 % · stabil',e:'„evident“, Patienten-App von evident, DokFee-KI-Telefon.',h:['Windows/Terminalserver, Version 5.0 mit neuer Datenbank = Umstellung im eigenen Haus.','Neue Geschäftsführung seit 05/2026.','evident-Konverter vorhanden; MKG-Modus haben wir ebenfalls.'],o:'„evident ist bei TI vorn.“ → „Wir auch: Spitzenplatz im TI-Score und eigene KIM – dazu das iPad am Behandlungsstuhl.“',w:'Starke TI-Anwendungen, MKG-Modus, KI-Telefon.'},
+ {n:'teemer (ARZ.dent)',s:'1,6 % · am schnellsten wachsend (+73 %)',e:'Cloud, „TI ohne Konnektor“, Förderaktion bis 4.500 €.',h:['2 Jahre Laufzeit + 6 Monate Kündigungsfrist – wir sind monatlich kündbar.','Kein MKG, nicht modular, Online-Termine nur als Add-on.','Konverter nicht bestätigt → Wiedervorlage zum Vertragsende.'],o:'„Wir sind schon in der Cloud.“ → „Dann kennen Sie die Vorteile – wir ergänzen sie um iPad-Workflows und KI ohne Aufpreis, ohne 2-Jahres-Bindung.“',w:'Echte Cloud, kein Server, modernes Image.'},
+ {n:'DENSoffice, LinuDent, D1, ivoris',s:'zusammen ≈13 % · regional stark (Berlin, BB, Bayern, Sachsen, MV)',e:'DENS (Teltow) in Berlin/BB; LinuDent (Pharmatechnik) in BB/Bayern; D1 in MV/TH; ivoris in Sachsen.',h:['Schrumpfende Basis (D1 −13 %, LinuDent −7 %, ivoris −6 % in 2 Jahren) – Zukunftssicherheit ansprechen.','Kein eigener Konverter bestätigt: vor Zusage mit DKV-Team (#dental-dkv) klären.'],o:'„Wir sind zufrieden.“ → „Schön! Darf ich fragen, wann Ihr Server getauscht wird? Dann melde ich mich rechtzeitig vorher.“',w:'Regionale Nähe, lange Kundenbeziehungen.'},
+ {n:'Auslaufmodelle: ErgoDent, CHREMASOFT, diosZX, VISIdent',s:'≈1.650 Praxen · Pflichtwechsel',e:'ErgoDent stellt ein (Dampsoft empfohlen), CHREMASOFT −43 %, diosZX −23 % (Saarland 31 %!), VISIdent → VISInext.',h:['Wechsel ist ohnehin Pflicht – wir sind die moderne Option statt des empfohlenen Nachfolgers.','Kleinsysteme: VDDS-Wechselschnittstelle, DKV-Team früh einbinden.'],o:'„Unser Anbieter hat schon einen Nachfolger empfohlen.“ → „Den sollten Sie prüfen – und uns daneben. Wer ohnehin wechselt, sollte vergleichen.“',w:'—'}
+];
+const EINW=[
+ ['„Wir haben keine Zeit.“','Verstehe – genau deshalb nur 20 Minuten mit der Kollegin, am Abend oder in der Mittagspause. Welcher Tag passt besser, Dienstag oder Donnerstag?'],
+ ['„Wir arbeiten mit Windows.“','Die meisten unserer Dental-Kunden kamen von Windows. Wir stellen ein Apple-Leihgerät zum Testen kostenlos und rechnen die Hardware im Angebot transparent mit.'],
+ ['„Ein Wechsel ist zu riskant (Abrechnung, Daten).“','Kostenlose Test-Datenübernahme aus Ihrem System vorab, Umstellung zum Quartalswechsel, Schulung vor Ort und Begleittag, Support von ehemaligen ZFA.'],
+ ['„Zu teuer.“','Keine Lizenz, keine Updategebühren, KI inklusive, monatlich kündbar. Lassen Sie uns Ihre heutigen Gesamtkosten (Wartung, Module, TI, Server) neben unsere Miete legen.'],
+ ['„Vertrag läuft noch.“','Wann genau? Ich notiere mir eine Wiedervorlage 6–9 Monate vorher – dann haben Sie in Ruhe Zeit für den Vergleich.'],
+ ['„Kennen wir nicht.“','tomedo nutzen über 15.000 Ärzt:innen; tomedo.dental ist seit 2022 KZV-zertifiziert, entwickelt in Jena. Gern vermitteln wir ein Gespräch mit einer Referenzpraxis.']
+];
+const STEPS=[
+ ['1 · Auswählen','Gebiet filtern, A-Praxen zuerst. Fundstelle öffnen und prüfen: Ist die Info aktuell (≤ 12 Monate)?'],
+ ['2 · Vorbereiten','Website, Team, Anzahl Zahnärzt:innen, Bewertungen, Leistungsschwerpunkte (Implantologie, MKG, PA). Battlecard zum System lesen.'],
+ ['3 · Kontakt','Telefon in Behandlungspausen oder Besuch auf der Route. Rezeption gewinnen, System und Schmerz erfragen.'],
+ ['4 · Qualifizieren','8 Fragen (unten) – vor allem Vertragsende, Anlass und Entscheider.'],
+ ['5 · Termin','Erstcall mit Dental-Vertrieb buchen oder Wiedervorlage mit Datum setzen.'],
+ ['6 · Dokumentieren','Status hier setzen, Lead in kuto/HubSpot mit Pflichtinfos anlegen.']
+];
+
+/* ---------- Zustand ---------- */
+let PRAX=[],OWN=[],ST={},db=null,shown=60;
+const who=document.getElementById('who');
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+who.innerHTML='<option value="">Alle Gebiete</option>'+HN.map(h=>`<option>${esc(h)}</option>`).join('');
+who.value=ls.get('dh-who')||'';
+const fh=document.getElementById('f-hunter');fh.innerHTML='<option value="">Alle Hunter</option>'+HN.map(h=>`<option>${esc(h)}</option>`).join('');fh.value=who.value;
+document.getElementById('f-sw').innerHTML='<option value="">Alle Systeme</option>'+SW.map(s=>`<option>${esc(s)}</option>`).join('');
+document.getElementById('addsw').innerHTML=SW.map(s=>`<option>${esc(s)}</option>`).join('');
+document.getElementById('f-st').innerHTML='<option value="">Alle Status</option>'+STATUS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+
+function norm(p,i,own){const o={...p};o.id=own?('own-'+p.id):(p.id||('p'+i));o.plz=String(o.plz||'').trim();
+ o.hunter=zoneHunter(o.plz)||(o.hunter==='Michel'?'Christian':o.hunter)||'';if(o.hunter==='Andre')o.hunter='André';
+ o.swk=swKey(o.software);o.score=score(o);o.prio=prio(o.score);o.own=!!own;return o}
+const all=()=>PRAX.concat(OWN);
+const stOf=id=>(ST[id]&&ST[id].status)||'neu';
+
+/* ---------- Render: Gebiete ---------- */
+const COL={'DS-Win':'var(--c2)','Z1':'var(--c3)','CHARLY':'var(--c1)','ivoris':'var(--c4)','DENSoffice':'var(--c5)','LinuDent':'var(--c6)','D1':'var(--c4)','diosZX':'var(--c6)','Übrige':'var(--c0)'};
+function estHunter(h){let n=0,mix={};for(const[k,,v,t]of KZV){const w=HUNTER[h].k[k]||0;if(!w)continue;n+=v*w;let rest=100;for(const[s,p]of t){mix[s]=(mix[s]||0)+v*w*p/100;rest-=p}mix['Übrige']=(mix['Übrige']||0)+v*w*rest/100}return{n,mix}}
+function estAll(){let n=0,mix={};for(const[,,v,t]of KZV){n+=v;let r=100;for(const[s,p]of t){mix[s]=(mix[s]||0)+v*p/100;r-=p}mix['Übrige']=(mix['Übrige']||0)+v*r/100}return{n,mix}}
+function renderGebiete(){
+ const h=who.value,e=h?estHunter(h):estAll();const list=all().filter(p=>!h||p.hunter===h);
+ const act=list.filter(p=>!['neu','kein','falsch'].includes(stOf(p.id))).length;
+ const term=list.filter(p=>['termin','uebergeben'].includes(stOf(p.id))).length;
+ document.getElementById('kpis').innerHTML=[
+  ['hi',Math.round(e.n/10)*10,'Zahnarztpraxen im Gebiet (geschätzt)'],['',list.length,'recherchierte Praxen mit Fundstelle'],
+  ['',list.filter(p=>p.prio==='A').length,'davon Priorität A'],['',act,'in Bearbeitung'],['',term,'Termine / übergeben']
+ ].map(([c,b,s])=>`<div class="kpi ${c}"><b class="num" style="text-align:left">${Number(b).toLocaleString('de-DE')}</b><span>${s}</span></div>`).join('');
+ document.getElementById('g-title').textContent=h?`Softwareverteilung im Gebiet ${h}`:'Softwareverteilung Deutschland';
+ const m=Object.entries(e.mix).sort((a,b)=>(a[0]==='Übrige')-(b[0]==='Übrige')||b[1]-a[1]);
+ document.getElementById('g-mix').innerHTML=`<div class="track" style="height:26px">${m.map(([s,v])=>`<i title="${esc(s)}" style="width:${v/e.n*100}%;background:${COL[s]||'var(--c0)'}"></i>`).join('')}</div>
+  <div class="rows" style="margin-top:10px">${m.map(([s,v])=>`<div class="row"><span>${esc(s)}</span><div class="track"><i style="width:${v/e.n*100}%;background:${COL[s]||'var(--c0)'}"></i></div><span class="num">${(v/e.n*100).toFixed(0)} %</span></div>`).join('')}</div>
+  <p class="note">≈ ${Math.round((e.mix['DS-Win']||0)+(e.mix['Z1']||0)+(e.mix['CHARLY']||0)).toLocaleString('de-DE')} Praxen mit DS-Win, Z1 oder CHARLY – direkt per Konverter übernehmbar.</p>`;
+ const c=STATUS.map(([k,l])=>[l,list.filter(p=>stOf(p.id)===k).length]);const mx=Math.max(1,...c.map(x=>x[1]));
+ document.getElementById('g-pipe').innerHTML=c.map(([l,n])=>`<div class="row"><span>${l}</span><div class="track"><i style="width:${n/mx*100}%;background:var(--accent)"></i></div><span class="num">${n}</span></div>`).join('');
+ document.querySelector('#t-gebiete tbody').innerHTML=HN.map(x=>{const q=estHunter(x),pl=all().filter(p=>p.hunter===x);const top=Object.entries(q.mix).filter(a=>a[0]!=='Übrige').sort((a,b)=>b[1]-a[1])[0];
+  return`<tr><td><b>${esc(x)}</b></td><td>${esc(HUNTER[x].z)}</td><td>${Object.keys(HUNTER[x].k).map(esc).join(', ')}</td><td class="num">${(Math.round(q.n/10)*10).toLocaleString('de-DE')}</td><td>${esc(top[0])} (${(top[1]/q.n*100).toFixed(0)} %)</td><td class="num">${pl.length}</td><td class="num">${pl.filter(p=>p.prio==='A').length}</td><td class="num">${pl.filter(p=>!['neu','kein','falsch'].includes(stOf(p.id))).length}</td></tr>`}).join('');
+}
+
+/* ---------- Render: Praxisliste ---------- */
+const F=id=>document.getElementById(id);
+function filtered(){const h=F('f-hunter').value,s=F('f-sw').value,pr=F('f-prio').value,st=F('f-st').value,q=F('f-q').value.trim().toLowerCase();
+ return all().filter(p=>(!h||p.hunter===h)&&(!s||p.swk===s)&&(!pr||p.prio===pr)&&(!st||stOf(p.id)===st)&&(!q||[p.praxis,p.ort,p.plz,p.inhaber,p.software].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.score-a.score||a.plz.localeCompare(b.plz))}
+function card(p){const s=ST[p.id]||{},u=safeUrl(p.quelle),w=safeUrl(p.website);
+ return`<article class="card" data-id="${esc(p.id)}"><div class="hd"><h3>${esc(p.praxis)}</h3><span class="chip ${p.prio}">Prio ${p.prio} · ${p.score}</span></div>
+ <div class="meta"><span class="chip">${esc(p.plz)} ${esc(p.ort)}</span><span class="chip">${esc(p.hunter||'ohne Hunter')}</span><span class="chip ${p.swk==='unbekannt'?'':'good'}">${esc(p.software||'unbekannt')}</span>${p.konfidenz?`<span class="chip">Beleg: ${esc(p.konfidenz)}</span>`:''}${p.typ&&p.typ!=='unbekannt'?`<span class="chip">${esc(p.typ)}</span>`:''}${p.anlass?`<span class="chip bad">${esc(p.anlass)}</span>`:''}${p.own?'<span class="chip">ergänzt</span>':''}</div>
+ <div>${p.inhaber?esc(p.inhaber)+' · ':''}${p.strasse?esc(p.strasse)+' · ':''}${p.groesse_hinweis?esc(p.groesse_hinweis):''}</div>
+ <div class="note">${esc(p.evidenz)} ${u?`· <a href="${esc(u)}">Quelle</a>`:''} ${w?`· <a href="${esc(w)}">Website</a>`:''}</div>
+ <details><summary>Gesprächsaufhänger</summary><p style="margin:4px 0">${esc(HOOK[p.swk]||HOOK.unbekannt)}</p></details>
+ <div class="st">${STATUS.map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${stOf(p.id)===k}">${l}</button>`).join('')}
+ <input type="date" data-wv value="${esc(s.wv||'')}" aria-label="Wiedervorlage">
+ <textarea data-n placeholder="Notiz (System bestätigt, Vertragsende, Entscheider …)">${esc(s.notiz||'')}</textarea>
+ <button type="button" data-save>Notiz speichern</button><button type="button" data-copy>Kurzbriefing kopieren</button><span class="saved" data-msg>${s.by?`Zuletzt: ${esc(s.by)}, ${esc(s.at||'')}`:''}</span></div></article>`}
+function renderList(){const l=filtered();F('cnt').textContent=`${l.length} Praxen${db?'':' · Status-Speicher nicht verfügbar (nur Ansicht)'}`;
+ F('list').innerHTML=l.slice(0,shown).map(card).join('')||'<p class="note">Keine Praxis passt zu diesen Filtern.</p>';F('more').classList.toggle('hidden',l.length<=shown)}
+
+/* ---------- Render: statische Teile ---------- */
+F('usps').innerHTML=USPS.map(x=>`<li>${x}</li>`).join('');F('gaps').innerHTML=GAPS.map(x=>`<li>${esc(x)}</li>`).join('');
+F('bc').innerHTML=BC.map(b=>`<div class="card"><h3><span>${esc(b.n)}</span></h3><span class="chip">${esc(b.s)}</span><p class="note" style="margin:0"><b>Erkennen:</b> ${esc(b.e)}</p><ul style="margin:0;padding-left:18px">${b.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="quote">${esc(b.o)}</div><p class="note" style="margin:0"><b>Wo sie stark sind:</b> ${esc(b.w)}</p></div>`).join('');
+const VGL=[
+ ['tomedo.dental (zollsoft)','0,04 %','wachsend (2→15)','nativ macOS/iPadOS, lokaler Server','ja, voll nativ','monatlich kündbar','Sprechstunden-Assistent, Kartei-Chat, PA-Sprachbefund – inklusive','ja (KZV+KV, Hybrid-DRG)','—'],
+ ['Dampsoft DS-Win','35,5 %','stabil','Windows, On-Premise','nein','6 Mon. zum Jahresende','AIVA KI-Doku (Zusatz)','?','Konverter ✔'],
+ ['Dampsoft DS4','0,4 %','stark wachsend','Web/Cloud oder lokal','im Browser','?','AIVA','?','unklar'],
+ ['CGM Z1 / Z1.PRO','23,7 %','−7 %','Windows Server + MS SQL','nein','12 Monate (Z1.PRO)','DokuAssistent, TelefonAssistent, Nostic Röntgen-KI','ja','Konverter ✔ inkl. Praxisarchiv'],
+ ['CGM XDENT','0,03 %','kaum Kunden','SaaS (Cloud)','Browser','?','wie CGM','?','unklar'],
+ ['solutio CHARLY','10,2 %','stabil','Client-Server, Windows oder macOS','Mac ja, iPad nein','2 Jahre Erstlaufzeit','Sprachsteuerung','?','Konverter ✔'],
+ ['EVIDENT','7,4 %','stabil','Windows, Terminalserver','nein','?','DokFee KI-Telefon, Spracherkennung','ja','Konverter ✔'],
+ ['DENSoffice','5,1 %','leicht fallend','Windows (Mac lt. medizinio)','?','?','?','?','unklar – DKV-Team fragen'],
+ ['LinuDent (Pharmatechnik)','3,1 %','−7 %','?','?','?','Doctos KI-Diktat mit BEMA/GOZ-Vorschlag','?','unklar'],
+ ['D1','2,5 %','−13 %','Windows, D1.Web','?','?','?','?','unklar'],
+ ['ivoris dent','2,4 %','−6 %','Windows, Terminalserver, ivoris web','nein','?','lokale Spracherkennung','?','unklar'],
+ ['teemer (ARZ.dent)','1,6 %','+73 %','reine Cloud, TI ohne Konnektor','Browser','2 Jahre + 6 Mon. Kündigung','über Partner maika','nein','unklar'],
+ ['diosZX, CHREMASOFT, ErgoDent, VISIdent','≈4,9 %','−8 bis −43 % / Einstellung','Windows, Altsysteme','nein','—','—','—','VDDS, DKV-Team einbinden']
+];
+document.querySelector('#t-vgl tbody').innerHTML=VGL.map((r,i)=>`<tr${i?'':' style="background:var(--soft)"'}>${r.map((c,j)=>`<td${j===1?' class="num"':''}>${j?esc(c):`<b>${esc(c)}</b>`}</td>`).join('')}</tr>`).join('');
+F('einw').innerHTML=EINW.map(([q,a])=>`<dt><b>${esc(q)}</b></dt><dd style="margin:0 0 8px">${esc(a)}</dd>`).join('');
+F('steps').innerHTML=STEPS.map(([t,d])=>`<div class="step"><h3>${esc(t)}</h3><p style="margin:0">${esc(d)}</p></div>`).join('');
+F('mkpis').innerHTML=[['hi','33.811','Praxiseinheiten mit KCH-Abrechnung (Q4/2025)'],['','−8,5 %','seit 2021 (Ost bis −18 %)'],['','61 %','Dampsoft + CGM zusammen'],['','≈1.650','Praxen auf auslaufenden Systemen'],['','2,3 %','Cloud-Anteil (2023: 1 %)']].map(([c,b,s])=>`<div class="kpi ${c}"><b>${b}</b><span>${s}</span></div>`).join('');
+F('mshare').innerHTML=SHARE.map(([n,v,p,t])=>`<div class="row" style="grid-template-columns:12em minmax(0,1fr) 9em"><span>${esc(n)}</span><div class="track"><i style="width:${p/35.54*100}%;background:${/tomedo/.test(n)?'var(--accent)':'var(--c2)'}"></i></div><span class="num">${v.toLocaleString('de-DE')} · ${t}</span></div>`).join('');
+F('trends').innerHTML=TRENDS.map(t=>`<li>${t}</li>`).join('');
+const kzvHunter=k=>HN.filter(h=>HUNTER[h].k[k]).sort((a,b)=>HUNTER[b].k[k]-HUNTER[a].k[k]).join(', ');
+document.querySelector('#t-kzv tbody').innerHTML=KZV.map(([k,a,b,t])=>`<tr><td>${esc(k)}</td><td class="num">${b.toLocaleString('de-DE')}</td><td class="num">${((b/a-1)*100).toFixed(1).replace('.',',')} %</td><td>${t.map(([s,p])=>`${esc(s)} ${String(p).replace('.',',')} %`).join(' · ')}</td><td>${esc(kzvHunter(k))}</td></tr>`).join('');
+
+/* ---------- Routing ---------- */
+const VIEWS=['gebiete','praxen','wettbewerb','leitfaden','markt'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'gebiete';
+ VIEWS.forEach(x=>F('v-'+x).classList.toggle('hidden',x!==v));document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)&&a.setAttribute('aria-current','page'));
+ if(v==='praxen')renderList();if(v==='gebiete')renderGebiete()}
+addEventListener('hashchange',route);
+
+/* ---------- Events ---------- */
+who.addEventListener('change',()=>{ls.set('dh-who',who.value);F('f-hunter').value=who.value;renderGebiete()});
+['f-hunter','f-sw','f-prio','f-st'].forEach(id=>F(id).addEventListener('change',()=>{shown=60;renderList()}));
+F('f-q').addEventListener('input',()=>{shown=60;renderList()});
+F('more').addEventListener('click',()=>{shown+=60;renderList()});
+const now=()=>{const d=new Date();return d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+async function save(id,patch,msgEl){if(!db){msgEl.textContent='Speichern nicht möglich (offline/kein Zugriff)';return}
+ const cur={...(ST[id]||{}),...patch,by:who.value||'unbekannt',at:now()};ST[id]=cur;
+ try{await db.doc('status/'+id).set(cur);msgEl.textContent='Gespeichert '+cur.at}catch(e){msgEl.textContent='Fehler beim Speichern';}}
+F('list').addEventListener('click',async ev=>{const c=ev.target.closest('.card');if(!c)return;const id=c.dataset.id,msg=c.querySelector('[data-msg]');
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.s){c.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));await save(id,{status:b.dataset.s},msg)}
+ else if(b.hasAttribute('data-save'))await save(id,{notiz:c.querySelector('[data-n]').value,wv:c.querySelector('[data-wv]').value},msg);
+ else if(b.hasAttribute('data-copy')){const p=all().find(x=>x.id===id);const s=ST[id]||{};
+  const t=`${p.praxis} – ${p.plz} ${p.ort}\nSystem: ${p.software||'unbekannt'} (Beleg: ${p.konfidenz||'–'}; ${p.quelle||''})\nTyp/Größe: ${p.typ||''} ${p.groesse_hinweis||''}\nAnlass: ${p.anlass||'–'}\nStatus: ${SL[stOf(id)]}${s.wv?' · WV '+s.wv:''}\nNotiz: ${s.notiz||''}\nHunter: ${p.hunter}`;
+  try{await navigator.clipboard.writeText(t);msg.textContent='Kopiert'}catch(e){msg.textContent='Kopieren nicht erlaubt'}}});
+F('list').addEventListener('change',ev=>{if(ev.target.matches('[data-wv]')){const c=ev.target.closest('.card');save(c.dataset.id,{wv:ev.target.value,status:'wv'},c.querySelector('[data-msg]'));c.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='wv'))}});
+const dlg=F('dlg');
+F('add').addEventListener('click',()=>{F('addmsg').textContent=db?'':'Speichern nicht verfügbar';dlg.showModal()});
+F('cancel').addEventListener('click',()=>dlg.close());
+F('addf').addEventListener('submit',async ev=>{ev.preventDefault();if(!db){F('addmsg').textContent='Speichern nicht verfügbar';return}
+ const fd=Object.fromEntries(new FormData(ev.target));const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const rec={...fd,id,konfidenz:fd.quelle?'mittel':'niedrig',by:who.value||'unbekannt',at:now()};
+ try{await db.doc('eigene/'+id).set(rec);OWN.push(norm(rec,0,true));ev.target.reset();dlg.close();renderList()}catch(e){F('addmsg').textContent='Fehler beim Speichern'}});
+
+/* ---------- Daten laden ---------- */
+route();
+fetch('praxen.json').then(r=>r.json()).then(d=>{PRAX=d.map((p,i)=>norm(p,i));route()}).catch(()=>{F('cnt').textContent='Praxisdaten konnten nicht geladen werden.'});
+(async()=>{const t=setTimeout(()=>{F('dbstate').textContent='Status-Speicher antwortet nicht – Ansicht ohne Status.'},10000);
+ try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+ if(!db){clearTimeout(t);F('dbstate').textContent='Status-Speicher nicht verfügbar – nur Ansicht.';return}
+ db.collection('status').onSnapshot(s=>{clearTimeout(t);ST={};s.docs.forEach(d=>ST[d.id]=d.data());F('dbstate').textContent='Status ist für das ganze Team sichtbar.';if(!F('v-gebiete').classList.contains('hidden'))renderGebiete();
+  document.querySelectorAll('.card').forEach(c=>{const st=stOf(c.dataset.id);c.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===st))})},()=>{clearTimeout(t);F('dbstate').textContent='Status konnte nicht geladen werden.'});
+ db.collection('eigene').onSnapshot(s=>{OWN=s.docs.map(d=>norm(d.data(),0,true));if(!F('v-praxen').classList.contains('hidden')&&!document.activeElement.closest?.('.card'))renderList();renderGebiete()});
+})();
+}
+</script>
+</body>
+</html>
